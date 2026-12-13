@@ -1,0 +1,28 @@
+[package]
+name = "veracrypt-expand"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+description = "Expand VeraCrypt file containers on Linux"
+
+[dependencies]
+aes = "0.9.4"
+anyhow = "1.0.105"
+argon2 = "0.6.0"
+blake2 = "0.11.0"
+camellia = { version = "0.2.1", features = ["zeroize"] }
+cipher = "0.5.2"
+clap = { version = "4.6.10", features = ["derive"] }
+digest = "0.11"
+getrandom = "0.4.4"
+hmac = "0.13.0"
+kuznyechik = { version = "0.9.0", features = ["zeroize"] }
+libc = "0.2.191"
+pbkdf2 = "0.13.0"
+rpassword = "7.5.5"
+serpent = { version = "0.6.0", features = ["zeroize"] }
+sha2 = "0.11.3"
+streebog = "0.11.0"
+twofish = { version = "0.8.0", features = ["zeroize"] }
+whirlpool = "0.11.0"
+zeroize = "1.9.2"
