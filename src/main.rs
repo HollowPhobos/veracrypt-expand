@@ -132,14 +132,6 @@ fn run(args: Args) -> Result<()> {
     let kdf_input = keyfile::apply(&password, &args.keyfiles)?;
     drop(password);
 
-    eprintln!(
-        "decrypting header{}",
-        if args.hash.is_none() {
-            " (trying all KDFs)"
-        } else {
-            ""
-        }
-    );
     let plan = expand::prepare(&expand::Request {
         path: &args.container,
         password: &kdf_input,

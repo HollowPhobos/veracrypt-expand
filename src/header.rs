@@ -49,48 +49,24 @@ impl Header {
         pim: u32,
         prfs: &[Prf],
     ) -> Result<Option<Header>> {
-        let salt = &raw[..SALT_SIZE];
-        let results: Vec<Result<Option<Header>>> = std::thread::scope(|s| {
-            let handles: Vec<_> = prfs
-                .iter()
-                .map(|&prf| {
-                    s.spawn(move || -> Result<Option<Header>> {
-                        let t = std::time::Instant::now();
-                        let key = prf.derive(password, salt, pim)?;
-                        let found = try_algorithms(raw, &key, prf);
-                        log!(
-                            "KDF {} took {:.2?}: {}",
-                            prf.name(),
-                            t.elapsed(),
-                            found.as_ref().map_or("no match".to_string(), |h| format!(
-                                "decrypts with {}",
-                                h.algorithm.name
-                            ))
-                        );
-                        Ok(found)
-                    })
-                })
-                .collect();
-            handles
-                .into_iter()
-                .map(|h| h.join().expect("KDF thread panicked"))
-                .collect()
-        });
-
-        let mut first_error = None;
-        for r in results {
-            match r {
-                Ok(Some(h)) => return Ok(Some(h)),
-                Ok(None) => {}
-                Err(e) => {
-                    first_error.get_or_insert(e);
-                }
+        for &prf in prfs {
+            let t = std::time::Instant::now();
+            let key = prf.derive(password, &raw[..SALT_SIZE], pim)?;
+            let found = try_algorithms(raw, &key, prf);
+            log!(
+                "KDF {} took {:.2?}: {}",
+                prf.name(),
+                t.elapsed(),
+                found.as_ref().map_or("no match".to_string(), |h| format!(
+                    "decrypts with {}",
+                    h.algorithm.name
+                ))
+            );
+            if found.is_some() {
+                return Ok(found);
             }
         }
-        match first_error {
-            Some(e) => Err(e),
-            None => Ok(None),
-        }
+        Ok(None)
     }
 
     pub fn decrypt_with_key(raw: &[u8; HEADER_SIZE], key: &[u8], prf: Prf) -> Option<Header> {
